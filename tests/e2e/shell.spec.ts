@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('navigates through all seven primary pages and keeps the route after refresh', async ({ page }) => {
+test('navigates through all eight primary pages and keeps the route after refresh', async ({ page }) => {
   await page.goto('/');
   for (const name of ['首页总览', '今日计划', '健身计划', '饮食计划', '游戏娱乐', '未来规划', '数据与设置']) {
     await page.getByRole('link', { name }).click();

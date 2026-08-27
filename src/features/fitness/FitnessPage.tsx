@@ -82,7 +82,7 @@ export function FitnessPage() {
   return (
     <section className="fitness-page">
       <div className="module-hero fitness-hero"><div><span className="section-index">训练系统</span><h2>本周训练</h2><p>方案负责重复，记录负责真实。</p></div><button className="primary-button" onClick={() => setTemplateDialog('new')}><Plus />新建训练方案</button></div>
-      <MonthCalendar month={month} selectedDate={date} onMonthChange={(nextMonth) => { setMonth(nextMonth); setDate(nextMonth); }} onSelectDate={(nextDate) => { setDate(nextDate); setMonth(format(startOfMonth(parseISO(nextDate)), 'yyyy-MM-dd')); }} renderDay={(day) => (schedulesByDate.get(day) || []).slice(0, 2).map((item) => <small className={`calendar-workout ${item.status}`} key={item.id}>{item.templateName}</small>)} />
+      <MonthCalendar month={month} selectedDate={date} onMonthChange={(nextMonth) => { setMonth(nextMonth); setDate(nextMonth); }} onSelectDate={(nextDate) => { setDate(nextDate); setMonth(format(startOfMonth(parseISO(nextDate)), 'yyyy-MM-dd')); }} renderDay={(day) => (schedulesByDate.get(day) || []).slice(-2).map((item) => <small className={`calendar-workout ${item.status}`} key={item.id}>{item.templateName}</small>)} />
       <div className="fitness-layout">
         <section className="module-section schedule-section">
           <div className="module-section-head"><div><h3>{format(parseISO(date), 'M月d日')}训练安排</h3><p>安排后会同步到今日计划。</p></div><span className="selected-date-code">{date}</span></div>
