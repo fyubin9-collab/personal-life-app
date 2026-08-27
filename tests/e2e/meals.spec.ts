@@ -4,15 +4,17 @@ test('records meals separately and reuses a dish through the shopping list', asy
   const dishName = `番茄炒蛋 ${Date.now()}`;
   const ingredientName = `番茄${Date.now()}`;
   await page.goto('/meals');
+  await expect(page.locator('.month-calendar')).toBeVisible();
   await page.getByLabel('早餐计划').fill('燕麦和牛奶');
   await page.getByLabel('早餐实际').fill('鸡蛋和咖啡');
   await Promise.all([
     page.waitForResponse((response) => response.url().includes('/api/meals/entries') && response.request().method() === 'PUT'),
-    page.getByRole('heading', { name: '今天吃什么' }).click(),
+    page.locator('.selected-day-heading h3').click(),
   ]);
   await page.reload();
   await expect(page.getByLabel('早餐计划')).toHaveValue('燕麦和牛奶');
   await expect(page.getByLabel('早餐实际')).toHaveValue('鸡蛋和咖啡');
+  await expect(page.locator('.month-calendar-day.selected')).toContainText(/计划 [1-4]\/4/);
 
   await page.getByRole('button', { name: '常用菜品' }).click();
   await page.getByLabel('菜品名称').fill(dishName);
@@ -41,4 +43,8 @@ test('records meals separately and reuses a dish through the shopping list', asy
   await expect(page.getByRole('button', { name: `取消购买 ${renamedIngredient}` })).toBeVisible();
   await page.getByRole('button', { name: '清空本餐' }).first().click();
   await expect(page.getByLabel('早餐计划')).toHaveValue('');
+  const anotherDay = page.locator('.month-calendar-day.in-month:not(.selected)').first();
+  const anotherDayLabel = await anotherDay.getAttribute('aria-label');
+  await anotherDay.click();
+  await expect(page.getByRole('button', { name: anotherDayLabel || '' })).toHaveAttribute('aria-pressed', 'true');
 });

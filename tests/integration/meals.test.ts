@@ -13,6 +13,9 @@ describe('meals API', () => {
     expect(meal.body.data).toMatchObject({ plannedContent: '燕麦', actualContent: '鸡蛋' });
     meal = await request(app).put('/api/meals/entries').send({ mealDate: '2026-08-27', mealType: 'breakfast', plannedContent: '燕麦和牛奶', actualContent: '鸡蛋', notes: null }).expect(200);
     expect(meal.body.data.plannedContent).toBe('燕麦和牛奶');
+    await request(app).put('/api/meals/entries').send({ mealDate: '2026-08-30', mealType: 'dinner', plannedContent: '杂粮饭', actualContent: null, notes: null }).expect(200);
+    const monthMeals = await request(app).get('/api/meals/entries?from=2026-08-01&to=2026-08-31').expect(200);
+    expect(monthMeals.body.data.map((item: { mealDate: string }) => item.mealDate)).toEqual(['2026-08-27', '2026-08-30']);
 
     const dish = await request(app).post('/api/meals/dishes').send({ name: '番茄炒蛋', ingredients: [{ name: '番茄', quantity: '2个' }, { name: '鸡蛋', quantity: '3个' }] }).expect(201);
     expect(dish.body.data.ingredients).toHaveLength(2);

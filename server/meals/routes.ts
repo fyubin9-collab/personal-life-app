@@ -19,6 +19,7 @@ const dishSchema = z.object({
 });
 const shoppingSchema = z.object({ name: z.string().trim().min(1), quantity: nullableText });
 const timestamp = () => new Date().toISOString();
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 function mealMap(row: any) { return { id: row.id, mealDate: row.meal_date, mealType: row.meal_type, plannedContent: row.planned_content, actualContent: row.actual_content, notes: row.notes }; }
 function shoppingMap(row: any) { return { id: row.id, name: row.name, quantity: row.quantity, isPurchased: Boolean(row.is_purchased) }; }
@@ -33,7 +34,15 @@ function dishById(context: DatabaseContext, id: string) {
 export function createMealRouter(context: DatabaseContext) {
   const router = Router();
   router.get('/entries', (request, response) => {
-    const rows = context.database.prepare('SELECT * FROM meal_entries WHERE meal_date = ? AND deleted_at IS NULL ORDER BY created_at').all(String(request.query.date || '')) as any[];
+    const from = request.query.from ? dateSchema.parse(request.query.from) : null;
+    const to = request.query.to ? dateSchema.parse(request.query.to) : null;
+    const date = !from && !to ? dateSchema.parse(request.query.date) : null;
+    if (Boolean(from) !== Boolean(to)) throw new HttpError(400, 'INVALID_DATE_RANGE', '请同时提供开始和结束日期。');
+    const query = `SELECT * FROM meal_entries WHERE ${from ? 'meal_date BETWEEN ? AND ?' : 'meal_date = ?'}
+      AND deleted_at IS NULL ORDER BY meal_date, created_at`;
+    const rows = (from
+      ? context.database.prepare(query).all(from, to)
+      : context.database.prepare(query).all(date)) as any[];
     response.json({ data: rows.map(mealMap), error: null });
   });
   router.put('/entries', (request, response) => {

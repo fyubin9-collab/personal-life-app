@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog } from '@radix-ui/themes';
 import { Barbell, Check, Plus, Trash } from '@phosphor-icons/react';
-import { format } from 'date-fns';
+import { endOfMonth, format, parseISO, startOfMonth } from 'date-fns';
 import { apiRequest } from '../../lib/api';
+import { MonthCalendar } from '../../components/MonthCalendar/MonthCalendar';
 
 type Exercise = { id?: string; name: string; plannedSets: number; plannedReps: number | null; plannedWeight: number | null };
 type Template = { id: string; name: string; notes: string | null; exercises: Exercise[] };
@@ -57,10 +58,18 @@ function TemplateDialog({ template, onClose, onSaved }: { template?: Template | 
 export function FitnessPage() {
   const client = useQueryClient();
   const [date, setDate] = useState(today);
+  const [month, setMonth] = useState(format(startOfMonth(parseISO(today)), 'yyyy-MM-dd'));
   const [templateDialog, setTemplateDialog] = useState<Template | 'new' | null>(null);
   const [activeSession, setActiveSession] = useState<Session | null>(null);
   const templates = useQuery({ queryKey: ['fitness-templates'], queryFn: () => apiRequest<Template[]>('/api/fitness/templates') });
-  const schedules = useQuery({ queryKey: ['fitness-schedules', date], queryFn: () => apiRequest<Schedule[]>(`/api/fitness/schedules?date=${date}`) });
+  const monthEnd = format(endOfMonth(parseISO(month)), 'yyyy-MM-dd');
+  const monthlySchedules = useQuery({ queryKey: ['fitness-schedules', month, monthEnd], queryFn: () => apiRequest<Schedule[]>(`/api/fitness/schedules?from=${month}&to=${monthEnd}`) });
+  const schedulesByDate = useMemo(() => {
+    const grouped = new Map<string, Schedule[]>();
+    (monthlySchedules.data || []).forEach((item) => grouped.set(item.scheduledDate, [...(grouped.get(item.scheduledDate) || []), item]));
+    return grouped;
+  }, [monthlySchedules.data]);
+  const schedules = schedulesByDate.get(date) || [];
   const history = useQuery({ queryKey: ['fitness-history'], queryFn: () => apiRequest<Session[]>('/api/fitness/sessions') });
   const refresh = () => { client.invalidateQueries({ queryKey: ['fitness-schedules'] }); client.invalidateQueries({ queryKey: ['fitness-history'] }); client.invalidateQueries({ queryKey: ['tasks'] }); };
   const schedule = useMutation({ mutationFn: (templateId: string) => apiRequest('/api/fitness/schedules', { method: 'POST', body: JSON.stringify({ templateId, scheduledDate: date }) }), onSuccess: refresh });
@@ -73,10 +82,11 @@ export function FitnessPage() {
   return (
     <section className="fitness-page">
       <div className="module-hero fitness-hero"><div><span className="section-index">训练系统</span><h2>本周训练</h2><p>方案负责重复，记录负责真实。</p></div><button className="primary-button" onClick={() => setTemplateDialog('new')}><Plus />新建训练方案</button></div>
+      <MonthCalendar month={month} selectedDate={date} onMonthChange={(nextMonth) => { setMonth(nextMonth); setDate(nextMonth); }} onSelectDate={(nextDate) => { setDate(nextDate); setMonth(format(startOfMonth(parseISO(nextDate)), 'yyyy-MM-dd')); }} renderDay={(day) => (schedulesByDate.get(day) || []).slice(0, 2).map((item) => <small className={`calendar-workout ${item.status}`} key={item.id}>{item.templateName}</small>)} />
       <div className="fitness-layout">
         <section className="module-section schedule-section">
-          <div className="module-section-head"><div><h3>训练安排</h3><p>安排后会同步到今日计划。</p></div><input aria-label="训练日期" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
-          {(schedules.data || []).length === 0 ? <div className="compact-empty small"><strong>这一天还没安排训练</strong><p>从右侧方案中选择一套。</p></div> : (schedules.data || []).map((item) => <article className="schedule-card" key={item.id}><Barbell size={24} /><div><strong>{item.templateName}</strong><span>{item.status === 'completed' ? '已完成' : '待训练'}</span></div>{item.status === 'planned' && <button className="primary-button" onClick={() => start.mutate(item.id)}>开始训练</button>}</article>)}
+          <div className="module-section-head"><div><h3>{format(parseISO(date), 'M月d日')}训练安排</h3><p>安排后会同步到今日计划。</p></div><span className="selected-date-code">{date}</span></div>
+          {schedules.length === 0 ? <div className="compact-empty small"><strong>这一天还没安排训练</strong><p>从右侧方案中选择一套。</p></div> : schedules.map((item) => <article className="schedule-card" key={item.id}><Barbell size={24} /><div><strong>{item.templateName}</strong><span>{item.status === 'completed' ? '已完成' : '待训练'}</span></div>{item.status === 'planned' && <button className="primary-button" onClick={() => start.mutate(item.id)}>开始训练</button>}</article>)}
           {activeSession && <div className="active-workout"><div className="active-workout-head"><div><span className="section-index">训练进行中</span><h3>逐组记录</h3></div><button className="primary-button" onClick={() => finish.mutate(activeSession.id)}>结束训练</button></div>{Array.from(new Set(activeSession.sets.map((set) => set.exerciseName))).map((exerciseName) => <div className="session-exercise" key={exerciseName}><div className="session-exercise-title"><strong>{exerciseName}</strong><button onClick={() => addSet.mutate({ sessionId: activeSession.id, exerciseName })}><Plus />增加一组</button></div>{activeSession.sets.filter((set) => set.exerciseName === exerciseName).map((set) => <div className="set-row" key={set.id}><span>第 {set.setNumber} 组</span><label>kg<input aria-label={`${exerciseName} 第${set.setNumber}组重量`} type="number" defaultValue={set.weight ?? ''} onBlur={(event) => updateSet.mutate({ sessionId: activeSession.id, setId: set.id, body: { weight: Number(event.target.value) || 0 } })} /></label><label>次数<input aria-label={`${exerciseName} 第${set.setNumber}组次数`} type="number" defaultValue={set.reps ?? ''} onBlur={(event) => updateSet.mutate({ sessionId: activeSession.id, setId: set.id, body: { reps: Number(event.target.value) || 0 } })} /></label><button aria-label={`完成 ${exerciseName} 第${set.setNumber}组`} className={set.isCompleted ? 'set-check complete' : 'set-check'} onClick={() => updateSet.mutate({ sessionId: activeSession.id, setId: set.id, body: { isCompleted: !set.isCompleted } })}><Check /></button></div>)}</div>)}</div>}
         </section>
         <aside className="module-section template-section"><div className="module-section-head"><div><h3>训练方案</h3><p>{templates.data?.length || 0} 套可用方案</p></div></div>{(templates.data || []).map((template) => <article className="template-card" key={template.id}><div><strong>{template.name}</strong><span>{template.exercises.length} 个动作</span></div><ul>{template.exercises.map((exercise) => <li key={exercise.id}>{exercise.name}<span>{exercise.plannedSets} × {exercise.plannedReps || '自定'}</span></li>)}</ul><div className="card-actions"><button onClick={() => schedule.mutate(template.id)}>安排到所选日期</button><button onClick={() => setTemplateDialog(template)}>编辑</button><button onClick={() => removeTemplate.mutate(template.id)}>删除</button></div></article>)}</aside>

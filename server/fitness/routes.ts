@@ -17,6 +17,7 @@ const templateSchema = z.object({
   exercises: z.array(exerciseSchema).min(1, '至少添加一个训练动作。'),
 });
 const scheduleSchema = z.object({ templateId: z.string().min(1), scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 function now() { return new Date().toISOString(); }
 
@@ -82,9 +83,16 @@ export function createFitnessRouter(context: DatabaseContext) {
     response.json({ data: { id: request.params.id }, error: null });
   });
   router.get('/schedules', (request, response) => {
-    const date = String(request.query.date || '');
-    const rows = context.database.prepare(`SELECT ws.*, wt.name AS template_name FROM workout_schedules ws
-      JOIN workout_templates wt ON wt.id = ws.template_id WHERE ws.scheduled_date = ? AND ws.deleted_at IS NULL ORDER BY ws.created_at`).all(date) as any[];
+    const from = request.query.from ? dateSchema.parse(request.query.from) : null;
+    const to = request.query.to ? dateSchema.parse(request.query.to) : null;
+    const date = !from && !to ? dateSchema.parse(request.query.date) : null;
+    if (Boolean(from) !== Boolean(to)) throw new HttpError(400, 'INVALID_DATE_RANGE', '请同时提供开始和结束日期。');
+    const query = `SELECT ws.*, wt.name AS template_name FROM workout_schedules ws
+      JOIN workout_templates wt ON wt.id = ws.template_id WHERE ${from ? 'ws.scheduled_date BETWEEN ? AND ?' : 'ws.scheduled_date = ?'}
+      AND ws.deleted_at IS NULL ORDER BY ws.scheduled_date, ws.created_at`;
+    const rows = (from
+      ? context.database.prepare(query).all(from, to)
+      : context.database.prepare(query).all(date)) as any[];
     response.json({ data: rows.map((row) => ({ id: row.id, templateId: row.template_id, templateName: row.template_name, scheduledDate: row.scheduled_date, status: row.status })), error: null });
   });
   router.post('/schedules', (request, response) => {

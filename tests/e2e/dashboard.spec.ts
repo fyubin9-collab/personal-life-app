@@ -11,8 +11,8 @@ test('shows live summaries and completes a today task from the dashboard', async
   });
   const taskResponse = await request.post('/api/tasks', { data: { title, taskDate: date, startTime: '00:01', priority: 'high' } });
   const memoResponse = await request.post('/api/memos', { data: { content: memo } });
-  expect(taskResponse.ok()).toBe(true);
-  expect(memoResponse.ok()).toBe(true);
+  expect(taskResponse.ok(), await taskResponse.text()).toBe(true);
+  expect(memoResponse.ok(), await memoResponse.text()).toBe(true);
 
   await page.reload();
   await expect(page.getByRole('heading', { name: '把注意力留给下一件事。' })).toBeVisible();

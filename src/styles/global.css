@@ -140,6 +140,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .module-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 28px; }
 .module-hero h2 { margin: 9px 0 5px; font: 640 38px/1 'Space Grotesk Variable', sans-serif; letter-spacing: -.05em; }
 .module-hero p { margin: 0; color: var(--muted); font-size: 12px; }
+.month-calendar { margin-bottom: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+.month-calendar-head { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 22px; border-bottom: 1px solid var(--line); }
+.month-calendar-title { margin: 5px 0 0; font: 640 21px 'Space Grotesk Variable', sans-serif; letter-spacing: -.025em; }
+.month-calendar-actions { display: flex; gap: 6px; }
+.month-calendar-actions button { min-width: 36px; height: 34px; display: grid; place-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--canvas); font-size: 9px; cursor: pointer; }
+.month-calendar-actions button:hover { color: var(--accent-strong); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
+.month-calendar-weekdays, .month-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.month-calendar-weekdays { min-height: 32px; align-items: center; border-bottom: 1px solid var(--line); color: var(--muted); background: var(--canvas); text-align: center; font: 500 8px 'JetBrains Mono Variable', monospace; }
+.month-calendar-day { min-width: 0; min-height: 86px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); background: var(--surface); text-align: left; cursor: pointer; }
+.month-calendar-day:nth-child(7n) { border-right: 0; }
+.month-calendar-day:hover { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.month-calendar-day.outside-month { color: color-mix(in srgb, var(--muted) 48%, transparent); background: color-mix(in srgb, var(--canvas) 70%, var(--surface)); }
+.month-calendar-day.selected { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.month-calendar-day > time { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; font: 600 9px 'JetBrains Mono Variable', monospace; }
+.month-calendar-day.selected > time { color: white; background: var(--accent); }
+.month-calendar-summary { min-width: 0; display: grid; gap: 4px; }
+.month-calendar-summary small { overflow: hidden; display: block; padding: 4px 6px; border-radius: 5px; color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font-size: 7px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.month-calendar-summary .calendar-workout.completed { color: #17835b; background: color-mix(in srgb, #22a96f 10%, var(--surface)); }
+.month-calendar-summary .calendar-meal-count { color: #9a5b17; background: color-mix(in srgb, #d88a2d 11%, var(--surface)); }
+.selected-day-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 30px 0 14px; }
+.selected-day-heading h3 { margin: 5px 0 0; font: 630 21px 'Space Grotesk Variable', sans-serif; }
+.selected-date-code { color: var(--muted); font: 500 9px 'JetBrains Mono Variable', monospace; }
 .fitness-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(310px, .7fr); gap: 24px; align-items: start; }
 .module-section { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .schedule-section, .template-section { padding: 22px; }

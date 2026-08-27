@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog } from '@radix-ui/themes';
 import { BowlFood, Check, ForkKnife, NotePencil, Plus, ShoppingCart, Trash } from '@phosphor-icons/react';
-import { format } from 'date-fns';
+import { endOfMonth, format, parseISO, startOfMonth } from 'date-fns';
 import { apiRequest } from '../../lib/api';
+import { MonthCalendar } from '../../components/MonthCalendar/MonthCalendar';
 
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 type Meal = { id: string; mealDate: string; mealType: MealType; plannedContent: string | null; actualContent: string | null; notes: string | null };
@@ -48,11 +49,21 @@ function DishDialog({ dish, onClose, onSaved }: { dish?: Dish | null; onClose: (
 }
 
 export function MealsPage() {
-  const client = useQueryClient(); const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd')); const [dishEditor, setDishEditor] = useState<Dish | 'new' | null>(null); const [dishTargets, setDishTargets] = useState<Record<string, MealType>>({}); const [shoppingName, setShoppingName] = useState(''); const [shoppingQuantity, setShoppingQuantity] = useState(''); const [editingShopping, setEditingShopping] = useState<ShoppingItem | null>(null);
+  const initialDate = format(new Date(), 'yyyy-MM-dd');
+  const client = useQueryClient(); const [date, setDate] = useState(initialDate); const [month, setMonth] = useState(format(startOfMonth(parseISO(initialDate)), 'yyyy-MM-dd')); const [dishEditor, setDishEditor] = useState<Dish | 'new' | null>(null); const [dishTargets, setDishTargets] = useState<Record<string, MealType>>({}); const [shoppingName, setShoppingName] = useState(''); const [shoppingQuantity, setShoppingQuantity] = useState(''); const [editingShopping, setEditingShopping] = useState<ShoppingItem | null>(null);
+  const monthEnd = format(endOfMonth(parseISO(month)), 'yyyy-MM-dd');
   const meals = useQuery({ queryKey: ['meals', date], queryFn: () => apiRequest<Meal[]>(`/api/meals/entries?date=${date}`) });
+  const monthlyMeals = useQuery({ queryKey: ['meals', 'month', month, monthEnd], queryFn: () => apiRequest<Meal[]>(`/api/meals/entries?from=${month}&to=${monthEnd}`) });
+  const plannedMealsByDate = useMemo(() => {
+    const counts = new Map<string, number>();
+    (monthlyMeals.data || []).forEach((meal) => {
+      if (meal.plannedContent) counts.set(meal.mealDate, (counts.get(meal.mealDate) || 0) + 1);
+    });
+    return counts;
+  }, [monthlyMeals.data]);
   const dishes = useQuery({ queryKey: ['dishes'], queryFn: () => apiRequest<Dish[]>('/api/meals/dishes') });
   const shopping = useQuery({ queryKey: ['shopping'], queryFn: () => apiRequest<ShoppingItem[]>('/api/meals/shopping') });
-  const refreshMeals = () => client.invalidateQueries({ queryKey: ['meals', date] }); const refreshShopping = () => client.invalidateQueries({ queryKey: ['shopping'] });
+  const refreshMeals = () => client.invalidateQueries({ queryKey: ['meals'] }); const refreshShopping = () => client.invalidateQueries({ queryKey: ['shopping'] });
   const addShopping = useMutation({ mutationFn: () => apiRequest('/api/meals/shopping', { method: 'POST', body: JSON.stringify({ name: shoppingName, quantity: shoppingQuantity || null }) }), onSuccess: () => { setShoppingName(''); setShoppingQuantity(''); refreshShopping(); } });
   const updateShopping = useMutation({ mutationFn: ({ id, body }: { id: string; body: object }) => apiRequest(`/api/meals/shopping/${id}`, { method: 'PATCH', body: JSON.stringify(body) }), onSuccess: () => { setEditingShopping(null); refreshShopping(); } });
   const deleteShopping = useMutation({ mutationFn: (id: string) => apiRequest(`/api/meals/shopping/${id}`, { method: 'DELETE' }), onSuccess: refreshShopping });
@@ -62,7 +73,9 @@ export function MealsPage() {
   const useDish = useMutation({ mutationFn: (dish: Dish) => { const mealType = dishTargets[dish.id] || 'lunch'; const existing = meals.data?.find((meal) => meal.mealType === mealType); return apiRequest('/api/meals/entries', { method: 'PUT', body: JSON.stringify({ mealDate: date, mealType, plannedContent: dish.name, actualContent: existing?.actualContent || null, notes: existing?.notes || null }) }); }, onSuccess: refreshMeals });
 
   return <section className="meals-page">
-    <div className="module-hero meals-hero"><div><span className="section-index">每日饮食</span><h2>今天吃什么</h2><p>计划和实际分开，吃过什么也能留下。</p></div><div className="date-actions"><input aria-label="饮食日期" type="date" value={date} onChange={(event) => setDate(event.target.value)} /><button className="primary-button" onClick={() => setDishEditor('new')}><Plus />常用菜品</button></div></div>
+    <div className="module-hero meals-hero"><div><span className="section-index">每日饮食</span><h2>每一天吃什么</h2><p>计划和实际分开，吃过什么也能留下。</p></div><button className="primary-button" onClick={() => setDishEditor('new')}><Plus />常用菜品</button></div>
+    <MonthCalendar month={month} selectedDate={date} onMonthChange={(nextMonth) => { setMonth(nextMonth); setDate(nextMonth); }} onSelectDate={(nextDate) => { setDate(nextDate); setMonth(format(startOfMonth(parseISO(nextDate)), 'yyyy-MM-dd')); }} renderDay={(day) => { const planned = plannedMealsByDate.get(day) || 0; return planned ? <small className="calendar-meal-count">计划 {planned}/4</small> : null; }} />
+    <div className="selected-day-heading"><div><span className="section-index">所选日期</span><h3>{format(parseISO(date), 'M月d日')}吃什么</h3></div><span className="selected-date-code">{date}</span></div>
     <div className="meal-grid">{types.map((item) => { const meal = meals.data?.find((entry) => entry.mealType === item.value); return <MealCard key={`${date}-${item.value}-${meal?.id || 'new'}-${meal?.plannedContent || ''}-${meal?.actualContent || ''}-${meal?.notes || ''}`} date={date} type={item.value} label={item.label} hint={item.hint} meal={meal} onSaved={refreshMeals} />; })}</div>
     <div className="meal-lower-grid">
       <section className="module-section dish-library"><div className="module-section-head"><div><h3>常用菜品</h3><p>复用经常吃的组合和食材。</p></div><ForkKnife size={22} /></div>{(dishes.data || []).length === 0 ? <p className="state-text">还没有常用菜品。</p> : <div className="dish-grid">{(dishes.data || []).map((dish) => <article key={dish.id}><strong>{dish.name}</strong><span>{dish.ingredients.length} 种食材</span><ul>{dish.ingredients.map((ingredient) => <li key={ingredient.id}>{ingredient.name}<small>{ingredient.quantity}</small></li>)}</ul><div className="dish-use"><select aria-label={`选择 ${dish.name} 的餐次`} value={dishTargets[dish.id] || 'lunch'} onChange={(event) => setDishTargets((current) => ({ ...current, [dish.id]: event.target.value as MealType }))}>{types.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select><button onClick={() => useDish.mutate(dish)}>用于当天</button></div><div className="dish-actions"><button onClick={() => dishToShopping.mutate(dish.id)}><ShoppingCart />加入购物清单</button><button aria-label={`编辑菜品 ${dish.name}`} onClick={() => setDishEditor(dish)}><NotePencil />编辑</button><button aria-label={`删除菜品 ${dish.name}`} onClick={() => deleteDish.mutate(dish.id)}><Trash />删除</button></div></article>)}</div>}</section>
