@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+
+test('turns a future action into a synchronized today task', async ({ page }) => {
+  const goalName = `作品集目标 ${Date.now()}`;
+  const actionName = `整理截图 ${Date.now()}`;
+  await page.goto('/future');
+  await page.getByRole('button', { name: '创建目标' }).click();
+  await page.getByLabel('目标名称').fill(goalName);
+  await page.getByLabel('目标状态').selectOption('in_progress');
+  await page.getByRole('button', { name: '保存目标' }).click();
+  const card = page.locator('.goal-card').filter({ hasText: goalName });
+  await expect(card).toBeVisible();
+  await card.getByLabel(`${goalName}新里程碑`).fill('完成首页');
+  await card.getByRole('button', { name: '添加里程碑' }).click();
+  await expect(card.getByText('完成首页')).toBeVisible();
+  await card.getByRole('button', { name: '编辑里程碑 完成首页' }).click();
+  await card.getByRole('textbox', { name: '编辑里程碑 完成首页', exact: true }).fill('完成核心页面');
+  await card.getByRole('button', { name: '保存里程碑 完成首页' }).click();
+  await expect(card.getByText('完成核心页面')).toBeVisible();
+  await card.getByLabel(`${goalName}新行动`).fill(actionName);
+  await card.getByRole('button', { name: '添加行动' }).click();
+  await card.getByRole('button', { name: `编辑行动 ${actionName}` }).click();
+  const renamedAction = `${actionName} 校对`;
+  await card.getByRole('textbox', { name: `编辑行动 ${actionName}`, exact: true }).fill(renamedAction);
+  await card.getByRole('button', { name: `保存行动 ${actionName}` }).click();
+  await card.getByRole('button', { name: `安排行动 ${renamedAction} 到今天` }).click();
+  await page.getByRole('link', { name: '今日计划' }).click();
+  const taskTitle = `${goalName}：${renamedAction}`;
+  await expect(page.getByText(taskTitle)).toBeVisible();
+  await expect(page.locator('.task-row').filter({ hasText: taskTitle })).toContainText('来自目标');
+  await page.getByRole('button', { name: `完成 ${taskTitle}` }).click();
+  await page.getByRole('link', { name: '未来规划' }).click();
+  const refreshedCard = page.locator('.goal-card').filter({ hasText: goalName });
+  await expect(refreshedCard.getByRole('button', { name: `取消完成行动 ${renamedAction}` })).toBeVisible();
+  await refreshedCard.getByRole('button', { name: '删除目标' }).click();
+  await expect(refreshedCard).toBeHidden();
+});
