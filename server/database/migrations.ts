@@ -209,6 +209,36 @@ const migrations = [
       );
     `,
   },
+  {
+    version: 2,
+    name: 'development-plans',
+    sql: `
+      CREATE TABLE development_projects (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        current_focus TEXT,
+        target_date TEXT,
+        status TEXT NOT NULL DEFAULT 'idea' CHECK (status IN ('idea', 'active', 'blocked', 'completed')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      );
+
+      CREATE TABLE development_steps (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES development_projects(id),
+        title TEXT NOT NULL,
+        position INTEGER NOT NULL DEFAULT 0,
+        is_completed INTEGER NOT NULL DEFAULT 0 CHECK (is_completed IN (0, 1)),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      );
+
+      CREATE INDEX idx_development_steps_project ON development_steps(project_id, position, deleted_at);
+    `,
+  },
 ];
 
 export function migrate(database: Database.Database) {

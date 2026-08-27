@@ -11,7 +11,7 @@ import { apiRequest } from '../lib/api';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Settings = { theme: ThemeMode; weekStartsOn: 0 | 1; defaultTaskDuration: number; lastBackupAt: string | null };
-type DeletedItem = { entity: 'task' | 'memo' | 'workout-template' | 'meal-entry' | 'dish' | 'shopping-item' | 'game' | 'goal' | 'milestone' | 'goal-action'; id: string };
+type DeletedItem = { entity: 'task' | 'memo' | 'workout-template' | 'meal-entry' | 'dish' | 'shopping-item' | 'game' | 'development-project' | 'development-step' | 'goal' | 'milestone' | 'goal-action'; id: string };
 
 function deletedItemFromUrl(url: string): DeletedItem | null {
   const parts = url.split('/').filter(Boolean);
@@ -23,6 +23,8 @@ function deletedItemFromUrl(url: string): DeletedItem | null {
   if (parts[1] === 'meals' && parts[2] === 'dishes' && parts.length === 4) return { entity: 'dish', id: parts[3] };
   if (parts[1] === 'meals' && parts[2] === 'shopping' && parts.length === 4) return { entity: 'shopping-item', id: parts[3] };
   if (parts[1] === 'games' && parts.length === 3) return { entity: 'game', id: parts[2] };
+  if (parts[1] === 'development' && parts.length === 3) return { entity: 'development-project', id: parts[2] };
+  if (parts[1] === 'development' && parts[3] === 'steps' && parts.length === 5) return { entity: 'development-step', id: parts[4] };
   if (parts[1] === 'goals' && parts.length === 3) return { entity: 'goal', id: parts[2] };
   if (parts[1] === 'goals' && parts[3] === 'milestones' && parts.length === 5) return { entity: 'milestone', id: parts[4] };
   if (parts[1] === 'goals' && parts[3] === 'actions' && parts.length === 5) return { entity: 'goal-action', id: parts[4] };

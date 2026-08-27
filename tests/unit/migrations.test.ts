@@ -6,7 +6,7 @@ describe('database migrations', () => {
     const context = createDatabase(':memory:');
     const tables = context.database.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>;
     const names = new Set(tables.map((table) => table.name));
-    for (const required of ['daily_tasks', 'memos', 'workout_templates', 'meal_entries', 'games', 'goals', 'settings']) {
+    for (const required of ['daily_tasks', 'memos', 'workout_templates', 'meal_entries', 'games', 'development_projects', 'development_steps', 'goals', 'settings']) {
       expect(names.has(required)).toBe(true);
     }
     const settings = context.database.prepare("SELECT theme, week_starts_on FROM settings WHERE id = 'default'").get();

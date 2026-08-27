@@ -290,6 +290,44 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .goal-add button { display: grid; place-items: center; border: 0; border-radius: 7px; color: white; background: var(--accent); cursor: pointer; }
 .form-grid select { height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--canvas); }
 
+.development-list { display: grid; gap: 18px; }
+.development-card { padding: 24px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+.development-card > header { display: flex; justify-content: space-between; gap: 28px; }
+.development-card h3 { margin: 9px 0 5px; font: 640 22px 'Space Grotesk Variable', sans-serif; letter-spacing: -.025em; }
+.development-card header p { margin: 0; color: var(--muted); font-size: 10px; }
+.development-status { display: inline-flex; align-items: center; min-height: 21px; padding: 0 8px; border-radius: 999px; color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font: 600 8px 'JetBrains Mono Variable', monospace; }
+.development-status.blocked { color: #a65f13; background: color-mix(in srgb, #d88a2d 12%, var(--surface)); }
+.development-status.completed { color: #17835b; background: color-mix(in srgb, #22a96f 11%, var(--surface)); }
+.development-progress { min-width: 92px; text-align: right; }
+.development-progress strong, .development-progress span { display: block; }
+.development-progress strong { font: 660 26px 'Space Grotesk Variable', sans-serif; }
+.development-progress span { margin-top: 3px; color: var(--muted); font-size: 8px; }
+.development-focus { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; margin: 18px 0 12px; padding: 13px 15px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--canvas); }
+.development-focus span { color: var(--muted); font: 550 8px 'JetBrains Mono Variable', monospace; }
+.development-focus strong { font-size: 11px; }
+.development-meta { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; color: var(--muted); font-size: 8px; }
+.development-meta button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; color: var(--accent-strong); background: transparent; font-size: 8px; cursor: pointer; }
+.roadmap-panel { padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--canvas); }
+.roadmap-head { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.roadmap-head strong { font-size: 11px; }
+.roadmap-head span { color: var(--muted); font: 500 8px 'JetBrains Mono Variable', monospace; }
+.roadmap-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.roadmap-track article { position: relative; min-height: 92px; display: grid; grid-template-columns: 26px minmax(0, 1fr) 24px; gap: 9px; align-items: start; padding: 5px 11px 5px 0; }
+.roadmap-track article:not(:last-child)::after { content: ''; position: absolute; left: 25px; right: -1px; top: 17px; height: 1px; background: var(--line); }
+.roadmap-toggle { z-index: 1; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 2px solid var(--line); border-radius: 50%; color: white; background: var(--surface); cursor: pointer; }
+.roadmap-track article.complete .roadmap-toggle { border-color: var(--accent); background: var(--accent); }
+.roadmap-track article.current .roadmap-toggle { border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent); }
+.roadmap-track article div { position: relative; z-index: 1; padding: 0 5px; background: var(--canvas); }
+.roadmap-track article span, .roadmap-track article strong { display: block; }
+.roadmap-track article span { color: var(--muted); font: 500 7px 'JetBrains Mono Variable', monospace; letter-spacing: .04em; }
+.roadmap-track article strong { margin-top: 6px; font-size: 10px; line-height: 1.4; }
+.roadmap-track article.complete strong { color: var(--muted); text-decoration: line-through; }
+.roadmap-delete { position: relative; z-index: 1; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; color: var(--muted); background: var(--canvas); cursor: pointer; }
+.roadmap-empty { grid-column: 1 / -1; margin: 0 0 12px; color: var(--muted); font-size: 9px; }
+.roadmap-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-top: 13px; border-top: 1px solid var(--line); }
+.roadmap-add input { min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); font-size: 9px; }
+.roadmap-add button { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border: 0; border-radius: 8px; color: white; background: var(--accent); font-size: 9px; font-weight: 650; cursor: pointer; }
+
 .dashboard-lead { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 24px; }
 .dashboard-lead h2 { max-width: 650px; margin: 10px 0 7px; font: 650 42px/.98 'Space Grotesk Variable', sans-serif; letter-spacing: -.055em; }
 .dashboard-lead p { margin: 0; color: var(--muted); font-size: 11px; }
@@ -322,7 +360,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .dashboard-memo-list button { padding: 0; border: 0; color: var(--muted); background: transparent; font-size: 8px; cursor: pointer; }
 .dashboard-memo-list button:hover { color: var(--accent-strong); }
 .dashboard-memo-list input, .memo-list input { width: 100%; min-width: 0; height: 31px; padding: 0 7px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--surface); font-size: 9px; }
-.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
 .summary-card { position: relative; min-height: 146px; display: flex; flex-direction: column; align-items: flex-start; padding: 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--surface); text-decoration: none; transition: transform 150ms ease, border-color 150ms ease; }
 .summary-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
 .summary-card > svg:first-child { margin-bottom: 15px; color: var(--accent-strong); font-size: 19px; }

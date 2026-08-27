@@ -44,6 +44,10 @@ export function createDashboardRouter(context: DatabaseContext) {
       FROM game_schedules gs JOIN games g ON g.id = gs.game_id
       WHERE gs.scheduled_date >= ? AND gs.status = 'planned' AND gs.deleted_at IS NULL AND g.deleted_at IS NULL
       ORDER BY gs.scheduled_date, CASE WHEN gs.start_time IS NULL THEN 1 ELSE 0 END, gs.start_time LIMIT 1`).get(date) as any;
+    const activeDevelopmentProjects = context.database.prepare(`SELECT COUNT(*) AS count FROM development_projects
+      WHERE status IN ('idea', 'active', 'blocked') AND deleted_at IS NULL`).get() as { count: number };
+    const developmentFocus = context.database.prepare(`SELECT name, current_focus FROM development_projects
+      WHERE status = 'active' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1`).get() as any;
     const activeGoals = context.database.prepare(`SELECT COUNT(*) AS count FROM goals
       WHERE status IN ('not_started', 'in_progress') AND deleted_at IS NULL`).get() as { count: number };
     const nextAction = context.database.prepare(`SELECT ga.title, g.name AS goal_name FROM goal_actions ga
@@ -65,6 +69,7 @@ export function createDashboardRouter(context: DatabaseContext) {
           shoppingCount: shopping.count,
         },
         games: { playingCount: playingGames.count, nextSchedule: nextGame ? { name: nextGame.name, date: nextGame.scheduled_date, startTime: nextGame.start_time } : null },
+        development: { activeCount: activeDevelopmentProjects.count, current: developmentFocus ? { name: developmentFocus.name, focus: developmentFocus.current_focus } : null },
         goals: { activeCount: activeGoals.count, nextAction: nextAction ? { goalName: nextAction.goal_name, title: nextAction.title } : null },
       },
       error: null,

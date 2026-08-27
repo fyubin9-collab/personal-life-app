@@ -9,8 +9,10 @@ test('shows live summaries and completes a today task from the dashboard', async
     const value = new Date();
     return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
   });
-  await request.post('/api/tasks', { data: { title, taskDate: date, startTime: '00:01', priority: 'high' } });
-  await request.post('/api/memos', { data: { content: memo } });
+  const taskResponse = await request.post('/api/tasks', { data: { title, taskDate: date, startTime: '00:01', priority: 'high' } });
+  const memoResponse = await request.post('/api/memos', { data: { content: memo } });
+  expect(taskResponse.ok()).toBe(true);
+  expect(memoResponse.ok()).toBe(true);
 
   await page.reload();
   await expect(page.getByRole('heading', { name: '把注意力留给下一件事。' })).toBeVisible();
@@ -20,6 +22,7 @@ test('shows live summaries and completes a today task from the dashboard', async
   await expect(summaries.getByRole('link', { name: /健身计划/ })).toBeVisible();
   await expect(summaries.getByRole('link', { name: /饮食计划/ })).toBeVisible();
   await expect(summaries.getByRole('link', { name: /游戏娱乐/ })).toBeVisible();
+  await expect(summaries.getByRole('link', { name: /开发计划/ })).toBeVisible();
   await expect(summaries.getByRole('link', { name: /未来规划/ })).toBeVisible();
   await page.getByRole('button', { name: `在首页完成 ${title}` }).click();
   await expect(page.getByText(title)).not.toBeVisible();

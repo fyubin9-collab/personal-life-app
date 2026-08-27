@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react';
 import {
   CalendarCheck,
   ChartDonut,
+  Code,
   ForkKnife,
   GameController,
   GearSix,
@@ -16,7 +17,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import type { ThemeMode } from '../../app/App';
 import { pageDefinitions } from '../../app/pages';
 
-const icons = [HouseLine, CalendarCheck, ChartDonut, ForkKnife, GameController, Target, GearSix];
+const icons = [HouseLine, CalendarCheck, ChartDonut, ForkKnife, GameController, Code, Target, GearSix];
 
 type AppShellProps = PropsWithChildren<{
   themeMode: ThemeMode;

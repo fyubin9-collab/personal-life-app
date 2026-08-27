@@ -18,12 +18,16 @@ const TABLES = [
   'shopping_items',
   'games',
   'game_schedules',
+  'development_projects',
+  'development_steps',
   'goals',
   'milestones',
   'goal_actions',
   'memos',
   'daily_tasks',
 ] as const;
+
+const OPTIONAL_BACKUP_TABLES = new Set<string>(['development_projects', 'development_steps']);
 
 const settingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']).optional(),
@@ -39,7 +43,7 @@ const backupSchema = z.object({
   data: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
 });
 const undoSchema = z.object({
-  entity: z.enum(['task', 'memo', 'workout-template', 'meal-entry', 'dish', 'shopping-item', 'game', 'goal', 'milestone', 'goal-action']),
+  entity: z.enum(['task', 'memo', 'workout-template', 'meal-entry', 'dish', 'shopping-item', 'game', 'development-project', 'development-step', 'goal', 'milestone', 'goal-action']),
   id: z.string().min(1),
 });
 
@@ -74,11 +78,14 @@ function createBackup(context: DatabaseContext, createdAt = new Date().toISOStri
 
 function parseBackup(input: unknown): Backup {
   const backup = backupSchema.parse(input);
-  const missing = TABLES.filter((table) => !Array.isArray(backup.data[table]));
+  const missing = TABLES.filter((table) => !OPTIONAL_BACKUP_TABLES.has(table) && !Array.isArray(backup.data[table]));
   if (missing.length) throw new HttpError(400, 'INVALID_BACKUP', `备份缺少数据表：${missing.join('、')}。`);
   if (backup.data.settings.length !== 1 || backup.data.settings[0].id !== 'default') {
     throw new HttpError(400, 'INVALID_BACKUP', '备份中的设置数据不完整。');
   }
+  OPTIONAL_BACKUP_TABLES.forEach((table) => {
+    if (!Array.isArray(backup.data[table])) backup.data[table] = [];
+  });
   return backup;
 }
 
@@ -112,7 +119,7 @@ async function createSafetyCopy(context: DatabaseContext) {
 function dataCounts(context: DatabaseContext) {
   const named: Record<string, string> = {
     tasks: 'daily_tasks', memos: 'memos', workoutTemplates: 'workout_templates', workoutSessions: 'workout_sessions',
-    meals: 'meal_entries', dishes: 'favorite_dishes', shoppingItems: 'shopping_items', games: 'games', goals: 'goals',
+    meals: 'meal_entries', dishes: 'favorite_dishes', shoppingItems: 'shopping_items', games: 'games', developmentProjects: 'development_projects', goals: 'goals',
   };
   return Object.fromEntries(Object.entries(named).map(([name, table]) => [name, (context.database.prepare(`SELECT COUNT(*) AS count FROM ${table} WHERE deleted_at IS NULL`).get() as { count: number }).count]));
 }
@@ -178,7 +185,7 @@ export function createDataRouter(context: DatabaseContext) {
     const input = undoSchema.parse(request.body);
     const tableByEntity: Record<typeof input.entity, string> = {
       task: 'daily_tasks', memo: 'memos', 'workout-template': 'workout_templates', 'meal-entry': 'meal_entries',
-      dish: 'favorite_dishes', 'shopping-item': 'shopping_items', game: 'games', goal: 'goals',
+      dish: 'favorite_dishes', 'shopping-item': 'shopping_items', game: 'games', 'development-project': 'development_projects', 'development-step': 'development_steps', goal: 'goals',
       milestone: 'milestones', 'goal-action': 'goal_actions',
     };
     const table = tableByEntity[input.entity];
@@ -190,6 +197,9 @@ export function createDataRouter(context: DatabaseContext) {
       if (input.entity === 'goal') {
         context.database.prepare('UPDATE milestones SET deleted_at = NULL, updated_at = ? WHERE goal_id = ? AND deleted_at = ?').run(time, input.id, deleted.deleted_at);
         context.database.prepare('UPDATE goal_actions SET deleted_at = NULL, updated_at = ? WHERE goal_id = ? AND deleted_at = ?').run(time, input.id, deleted.deleted_at);
+      }
+      if (input.entity === 'development-project') {
+        context.database.prepare('UPDATE development_steps SET deleted_at = NULL, updated_at = ? WHERE project_id = ? AND deleted_at = ?').run(time, input.id, deleted.deleted_at);
       }
     })();
     response.json({ data: { id: input.id, entity: input.entity }, error: null });

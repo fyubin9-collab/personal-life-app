@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { ArrowRight, Barbell, Check, ForkKnife, GameController, NotePencil, Target } from '@phosphor-icons/react';
+import { ArrowRight, Barbell, Check, Code, ForkKnife, GameController, NotePencil, Target } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../../lib/api';
 import type { Memo, Task } from '../tasks/types';
@@ -14,6 +14,7 @@ type DashboardData = {
   fitness: { today: { id: string; name: string; status: string } | null; completedLast7Days: number };
   meals: { plannedCount: number; actualCount: number; shoppingCount: number };
   games: { playingCount: number; nextSchedule: { name: string; date: string; startTime: string | null } | null };
+  development: { activeCount: number; current: { name: string; focus: string | null } | null };
   goals: { activeCount: number; nextAction: { goalName: string; title: string } | null };
 };
 
@@ -87,6 +88,7 @@ export function DashboardPage() {
         <Link className="summary-card" to="/fitness"><Barbell /><span>健身计划</span><strong>{data.fitness.today?.name || '今天未安排训练'}</strong><small>近 7 天完成 {data.fitness.completedLast7Days} 次</small><ArrowRight className="summary-arrow" /></Link>
         <Link className="summary-card" to="/meals"><ForkKnife /><span>饮食计划</span><strong>已计划 {data.meals.plannedCount} / 4 餐</strong><small>购物清单还有 {data.meals.shoppingCount} 项</small><ArrowRight className="summary-arrow" /></Link>
         <Link className="summary-card" to="/games"><GameController /><span>游戏娱乐</span><strong>{data.games.playingCount} 款正在游玩</strong><small>{data.games.nextSchedule ? `下次：${data.games.nextSchedule.name}` : '暂无娱乐安排'}</small><ArrowRight className="summary-arrow" /></Link>
+        <Link className="summary-card" to="/development"><Code /><span>开发计划</span><strong>{data.development.activeCount} 个待推进项目</strong><small>{data.development.current ? `当前：${data.development.current.focus || data.development.current.name}` : '暂无开发焦点'}</small><ArrowRight className="summary-arrow" /></Link>
         <Link className="summary-card" to="/future"><Target /><span>未来规划</span><strong>{data.goals.activeCount} 个进行中目标</strong><small>{data.goals.nextAction ? `下一步：${data.goals.nextAction.title}` : '暂时没有下一步行动'}</small><ArrowRight className="summary-arrow" /></Link>
       </div>
     </section>

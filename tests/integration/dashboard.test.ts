@@ -18,6 +18,7 @@ describe('dashboard API', () => {
     await request(app).post('/api/meals/shopping').send({ name: '牛奶', quantity: '1 盒' }).expect(201);
     const game = await request(app).post('/api/games').send({ name: '星际拓荒', status: 'playing' }).expect(201);
     await request(app).post('/api/games/schedules').send({ gameId: game.body.data.id, scheduledDate: date, startTime: '20:00', durationMinutes: 60 }).expect(201);
+    await request(app).post('/api/development').send({ name: '我的生活台', currentFocus: '完善日历', status: 'active' }).expect(201);
     const goal = await request(app).post('/api/goals').send({ name: '完成作品集', horizon: 'short', status: 'in_progress' }).expect(201);
     await request(app).post(`/api/goals/${goal.body.data.id}/actions`).send({ title: '整理首页截图' }).expect(201);
 
@@ -27,6 +28,7 @@ describe('dashboard API', () => {
     expect(result.body.data.fitness.today.name).toBe('上肢训练');
     expect(result.body.data.meals).toEqual({ plannedCount: 1, actualCount: 1, shoppingCount: 1 });
     expect(result.body.data.games).toMatchObject({ playingCount: 1, nextSchedule: { name: '星际拓荒' } });
+    expect(result.body.data.development).toEqual({ activeCount: 1, current: { name: '我的生活台', focus: '完善日历' } });
     expect(result.body.data.goals).toEqual({ activeCount: 1, nextAction: { goalName: '完成作品集', title: '整理首页截图' } });
   });
 
