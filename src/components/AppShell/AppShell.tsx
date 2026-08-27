@@ -4,6 +4,7 @@ import {
   ChartDonut,
   Code,
   ForkKnife,
+  FloppyDisk,
   GameController,
   GearSix,
   HouseLine,
@@ -23,9 +24,11 @@ type AppShellProps = PropsWithChildren<{
   themeMode: ThemeMode;
   onThemeModeChange: (mode: ThemeMode) => void;
   onQuickCreate: () => void;
+  manualSaveState: 'idle' | 'saving' | 'saved' | 'error';
+  onManualSave: () => void;
 }>;
 
-export function AppShell({ children, themeMode, onThemeModeChange, onQuickCreate }: AppShellProps) {
+export function AppShell({ children, themeMode, onThemeModeChange, onQuickCreate, manualSaveState, onManualSave }: AppShellProps) {
   const location = useLocation();
   const page = pageDefinitions.find((item) => item.path === location.pathname) || pageDefinitions[0];
   const nextTheme: ThemeMode = themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system';
@@ -63,11 +66,14 @@ export function AppShell({ children, themeMode, onThemeModeChange, onQuickCreate
             <p className="page-context">{new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</p>
             <h1>{page.title}</h1>
           </div>
-          {location.pathname !== '/settings' && <button className="primary-button" onClick={onQuickCreate}>
-            <Plus size={18} weight="bold" />
-            快速新增
-            <kbd>N</kbd>
-          </button>}
+          <div className="topbar-actions">
+            <button className={`manual-save-button ${manualSaveState}`} disabled={manualSaveState === 'saving'} onClick={onManualSave}><FloppyDisk size={17} />{manualSaveState === 'saving' ? '保存中…' : manualSaveState === 'saved' ? '已保存' : manualSaveState === 'error' ? '保存失败，重试' : '保存到本机'}</button>
+            {location.pathname !== '/settings' && <button className="primary-button" onClick={onQuickCreate}>
+              <Plus size={18} weight="bold" />
+              快速新增
+              <kbd>N</kbd>
+            </button>}
+          </div>
         </header>
         <main className="page-content">{children}</main>
       </section>

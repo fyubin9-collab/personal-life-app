@@ -127,6 +127,13 @@ function dataCounts(context: DatabaseContext) {
 export function createDataRouter(context: DatabaseContext) {
   const router = Router();
 
+  router.post('/save', (_request, response) => {
+    const savedAt = new Date().toISOString();
+    context.database.prepare("UPDATE settings SET updated_at = ? WHERE id = 'default'").run(savedAt);
+    if (context.databasePath !== ':memory:') context.database.pragma('wal_checkpoint(FULL)');
+    response.json({ data: { savedAt, databasePath: context.databasePath }, error: null });
+  });
+
   router.get('/settings', (_request, response) => {
     const row = context.database.prepare("SELECT * FROM settings WHERE id = 'default'").get();
     response.json({ data: settingsMap(row), error: null });

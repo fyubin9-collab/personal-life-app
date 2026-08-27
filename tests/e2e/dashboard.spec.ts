@@ -5,6 +5,7 @@ test('shows live summaries and completes a today task from the dashboard', async
   const title = `首页行动 ${stamp}`;
   const memo = `首页备忘 ${stamp}`;
   await page.goto('/');
+  await expect.poll(async () => (await request.get('/api/health')).ok()).toBe(true);
   const date = await page.evaluate(() => {
     const value = new Date();
     return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;

@@ -7,6 +7,15 @@ const contexts: DatabaseContext[] = [];
 afterEach(() => contexts.splice(0).forEach((context) => context.database.close()));
 
 describe('local settings, backup and restore', () => {
+  it('confirms a manual save with the current database path and timestamp', async () => {
+    const context = createDatabase(':memory:'); contexts.push(context); const app = createApp(context);
+    const saved = await request(app).post('/api/data/save').expect(200);
+    expect(saved.body.data.databasePath).toBe(':memory:');
+    expect(Number.isNaN(Date.parse(saved.body.data.savedAt))).toBe(false);
+    const status = await request(app).get('/api/data/status').expect(200);
+    expect(status.body.data.lastSavedAt).toBe(saved.body.data.savedAt);
+  });
+
   it('persists settings and restores every exported value including binary covers', async () => {
     const context = createDatabase(':memory:'); contexts.push(context); const app = createApp(context);
     await request(app).patch('/api/data/settings').send({ theme: 'dark', weekStartsOn: 0, defaultTaskDuration: 45 }).expect(200);

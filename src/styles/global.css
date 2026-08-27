@@ -52,6 +52,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .workspace { min-width: 0; }
 .topbar { height: 92px; padding: 0 42px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 92%, transparent); }
 .topbar h1 { margin: 3px 0 0; font: 650 25px/1.15 'Space Grotesk Variable', sans-serif; letter-spacing: -.035em; }
+.topbar-actions { display: flex; align-items: center; gap: 9px; }
+.manual-save-button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: var(--surface); font-size: 11px; font-weight: 650; cursor: pointer; }
+.manual-save-button:hover { color: var(--accent-strong); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.manual-save-button:disabled { cursor: wait; opacity: .7; }
+.manual-save-button.saved { color: #17835b; border-color: color-mix(in srgb, #22a96f 45%, var(--line)); background: color-mix(in srgb, #22a96f 7%, var(--surface)); }
+.manual-save-button.error { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 42%, var(--line)); }
 .page-context { margin: 0; color: var(--muted); font: 500 10px/1.2 'JetBrains Mono Variable', monospace; letter-spacing: .05em; }
 .page-content { max-width: 1440px; margin: 0 auto; padding: 40px 42px 64px; }
 .primary-button, .secondary-button, .text-button, .icon-button { border: 0; cursor: pointer; }

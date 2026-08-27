@@ -31,7 +31,7 @@ export function DashboardPage() {
     mutationFn: ({ id, isCompleted }: { id: string; isCompleted: boolean }) => apiRequest(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ isCompleted }) }),
     onSuccess: () => { refresh(); queryClient.invalidateQueries({ queryKey: ['tasks'] }); },
   });
-  const { mutate: saveMemo, isPending: memoSaving } = useMutation({
+  const { mutate: saveMemo, mutateAsync: saveMemoAsync, isPending: memoSaving } = useMutation({
     mutationFn: (content: string) => apiRequest('/api/memos', { method: 'POST', body: JSON.stringify({ content }) }),
     onSuccess: () => { setMemoDraft(''); refresh(); queryClient.invalidateQueries({ queryKey: ['memos'] }); },
   });
@@ -44,6 +44,15 @@ export function DashboardPage() {
     const timer = window.setTimeout(() => saveMemo(memoDraft.trim()), 700);
     return () => window.clearTimeout(timer);
   }, [memoDraft, memoSaving, saveMemo]);
+
+  useEffect(() => {
+    const saveDrafts = () => {
+      if (memoDraft.trim() && !memoSaving) void saveMemoAsync(memoDraft.trim()).catch(() => undefined);
+      if (editingMemo?.content.trim() && !updateMemo.isPending) void updateMemo.mutateAsync(editingMemo).catch(() => undefined);
+    };
+    window.addEventListener('life-app-manual-save', saveDrafts);
+    return () => window.removeEventListener('life-app-manual-save', saveDrafts);
+  }, [editingMemo, memoDraft, memoSaving, saveMemoAsync, updateMemo]);
 
   const data = dashboard.data;
   const openTasks = useMemo(() => data?.tasks.filter((task) => !task.isCompleted) || [], [data?.tasks]);

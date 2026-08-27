@@ -17,7 +17,7 @@ type BackupFile = Record<string, unknown>;
 
 const countLabels: Record<string, string> = {
   tasks: '计划事项', memos: '备忘', workoutTemplates: '训练方案', workoutSessions: '训练记录',
-  meals: '饮食记录', dishes: '常用菜品', shoppingItems: '购物项', games: '游戏', goals: '目标',
+  meals: '饮食记录', dishes: '常用菜品', shoppingItems: '购物项', games: '游戏', developmentProjects: '开发项目', goals: '目标',
 };
 
 export function SettingsPage() {

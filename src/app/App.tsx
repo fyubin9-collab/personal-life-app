@@ -41,6 +41,7 @@ function AppContent() {
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [apiError, setApiError] = useState('');
   const [deletedItem, setDeletedItem] = useState<DeletedItem | null>(null);
+  const [manualSaveState, setManualSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => apiRequest<Settings>('/api/data/settings') });
   const themeMode = settings.data?.theme || 'system';
   const updateTheme = useMutation({
@@ -67,6 +68,27 @@ function AppContent() {
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
+  async function saveToComputer() {
+    if (manualSaveState === 'saving') return;
+    setManualSaveState('saving');
+    window.dispatchEvent(new Event('life-app-manual-save'));
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    const deadline = Date.now() + 10_000;
+    try {
+      while (queryClient.isMutating() > 0) {
+        if (Date.now() > deadline) throw new Error('仍有内容正在保存，请稍后重试。');
+        await new Promise((resolve) => window.setTimeout(resolve, 40));
+      }
+      await apiRequest('/api/data/save', { method: 'POST' });
+      await queryClient.invalidateQueries({ queryKey: ['data-status'] });
+      setManualSaveState('saved');
+      window.setTimeout(() => setManualSaveState('idle'), 1800);
+    } catch {
+      setManualSaveState('error');
+    }
+  }
+
   useEffect(() => {
     const listener = (event: Event) => setDeletedItem(deletedItemFromUrl((event as CustomEvent<{ url: string }>).detail.url));
     window.addEventListener('life-app-delete', listener);
@@ -86,6 +108,8 @@ function AppContent() {
             themeMode={themeMode}
             onThemeModeChange={(theme) => updateTheme.mutate(theme)}
             onQuickCreate={() => setQuickCreateOpen(true)}
+            manualSaveState={manualSaveState}
+            onManualSave={() => void saveToComputer()}
           >
             <AppRouter />
           </AppShell>

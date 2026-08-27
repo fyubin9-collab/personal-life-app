@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog } from '@radix-ui/themes';
 import { BowlFood, Check, ForkKnife, NotePencil, Plus, ShoppingCart, Trash } from '@phosphor-icons/react';
@@ -71,6 +71,14 @@ export function MealsPage() {
   const dishToShopping = useMutation({ mutationFn: (id: string) => apiRequest(`/api/meals/dishes/${id}/add-to-shopping`, { method: 'POST' }), onSuccess: refreshShopping });
   const deleteDish = useMutation({ mutationFn: (id: string) => apiRequest(`/api/meals/dishes/${id}`, { method: 'DELETE' }), onSuccess: () => client.invalidateQueries({ queryKey: ['dishes'] }) });
   const useDish = useMutation({ mutationFn: (dish: Dish) => { const mealType = dishTargets[dish.id] || 'lunch'; const existing = meals.data?.find((meal) => meal.mealType === mealType); return apiRequest('/api/meals/entries', { method: 'PUT', body: JSON.stringify({ mealDate: date, mealType, plannedContent: dish.name, actualContent: existing?.actualContent || null, notes: existing?.notes || null }) }); }, onSuccess: refreshMeals });
+
+  useEffect(() => {
+    const saveDraft = () => {
+      if (editingShopping?.name.trim() && !updateShopping.isPending) updateShopping.mutate({ id: editingShopping.id, body: { name: editingShopping.name, quantity: editingShopping.quantity } });
+    };
+    window.addEventListener('life-app-manual-save', saveDraft);
+    return () => window.removeEventListener('life-app-manual-save', saveDraft);
+  }, [editingShopping, updateShopping]);
 
   return <section className="meals-page">
     <div className="module-hero meals-hero"><div><span className="section-index">每日饮食</span><h2>每一天吃什么</h2><p>计划和实际分开，吃过什么也能留下。</p></div><button className="primary-button" onClick={() => setDishEditor('new')}><Plus />常用菜品</button></div>

@@ -45,7 +45,7 @@ export function TodayPage() {
     mutationFn: (id: string) => apiRequest(`/api/tasks/${id}/rollover`, { method: 'POST' }),
     onSuccess: refreshTasks,
   });
-  const { mutate: createMemo, isPending: memoSaving } = useMutation({
+  const { mutate: createMemo, mutateAsync: createMemoAsync, isPending: memoSaving } = useMutation({
     mutationFn: (content: string) => apiRequest<Memo>('/api/memos', { method: 'POST', body: JSON.stringify({ content }) }),
     onSuccess: () => { setMemoDraft(''); refreshMemos(); },
   });
@@ -67,6 +67,15 @@ export function TodayPage() {
     const timer = window.setTimeout(() => createMemo(memoDraft.trim()), 700);
     return () => window.clearTimeout(timer);
   }, [memoDraft, memoSaving, createMemo]);
+
+  useEffect(() => {
+    const saveDrafts = () => {
+      if (memoDraft.trim() && !memoSaving) void createMemoAsync(memoDraft.trim()).catch(() => undefined);
+      if (editingMemo?.content.trim() && !updateMemo.isPending) void updateMemo.mutateAsync(editingMemo).catch(() => undefined);
+    };
+    window.addEventListener('life-app-manual-save', saveDrafts);
+    return () => window.removeEventListener('life-app-manual-save', saveDrafts);
+  }, [createMemoAsync, editingMemo, memoDraft, memoSaving, updateMemo]);
 
   const tasks = useMemo(() => tasksQuery.data || [], [tasksQuery.data]);
   const active = useMemo(() => tasks.filter((task) => !task.isCompleted), [tasks]);
