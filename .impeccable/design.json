@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-28T15:14:57.3453172+08:00",
+  "title": "Design System: 我的生活台",
+  "extensions": {
+    "colorMeta": {
+      "canvas-blue": { "role": "neutral", "displayName": "暮色灰蓝", "canonical": "#1c2d47", "tonalRamp": ["#07101d", "#0d1b2d", "#162942", "#26405f", "#46617f", "#7289a3", "#a7b8ca", "#e3eaf1"] },
+      "canvas-deep": { "role": "neutral", "displayName": "深海军蓝", "canonical": "#0d1728", "tonalRamp": ["#050911", "#09101c", "#0d1728", "#1b2940", "#384a63", "#667890", "#a0adbd", "#e1e6ec"] },
+      "quiet-accent": { "role": "primary", "displayName": "柔和靛蓝", "canonical": "#9ebaf4", "tonalRamp": ["#14213d", "#263860", "#405883", "#617baa", "#829ed1", "#9ebaf4", "#c7d7fa", "#eef3ff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "页面标题", "purpose": "模块主标题和首页主句。" },
+      "body": { "displayName": "正文", "purpose": "说明、记录和表单内容。" },
+      "label": { "displayName": "短标签", "purpose": "日期、分类与状态提示。" }
+    },
+    "shadows": [
+      { "name": "ambient-card", "value": "0 18px 52px rgba(3, 9, 20, .13)", "purpose": "卡片与背景之间的低对比环境深度。" },
+      { "name": "ambient-dialog", "value": "0 22px 60px rgba(4, 11, 24, .24)", "purpose": "弹窗的受控浮层深度。" }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(.2, .8, .2, 1)", "purpose": "页面进入和微位移反馈。" },
+      { "name": "control", "value": "160ms ease", "purpose": "悬停、选中和边框变化。" }
+    ],
+    "breakpoints": [
+      { "name": "content-stack", "value": "1180px" },
+      { "name": "sidebar-compact", "value": "900px" },
+      { "name": "icon-sidebar", "value": "720px" },
+      { "name": "single-column", "value": "540px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "全局与模块主要操作。",
+      "html": "<button class=\"ds-primary\">快速新增</button>",
+      "css": ".ds-primary{height:40px;padding:0 14px;border:1px solid rgba(242,247,255,.22);border-radius:11px;color:#f7f9ff;background:rgba(215,228,255,.18);font:620 12px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;transition:background-color 160ms ease,border-color 160ms ease,transform 120ms ease}.ds-primary:hover{border-color:rgba(246,250,255,.32);background:rgba(223,234,255,.25)}.ds-primary:active{transform:scale(.98)}.ds-primary:focus-visible{outline:2px solid rgba(213,226,255,.82);outline-offset:3px}"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "承载生活模块内容的共享材质。",
+      "html": "<section class=\"ds-card\"><strong>今日计划</strong><p>接下来要做的事。</p></section>",
+      "css": ".ds-card{padding:22px;border:1px solid rgba(238,245,255,.16);border-radius:20px;color:#f7f9ff;background:linear-gradient(145deg,rgba(229,239,255,.105),rgba(9,20,38,.38));box-shadow:0 18px 52px rgba(3,9,20,.13)}.ds-card p{margin:8px 0 0;color:#c8d4e4;font:400 12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "本地记录与表单输入。",
+      "html": "<input class=\"ds-input\" placeholder=\"写下此刻想到的事……\">",
+      "css": ".ds-input{height:44px;padding:0 12px;border:1px solid rgba(238,245,255,.16);border-radius:10px;color:#f7f9ff;background:rgba(4,12,25,.3);font:400 12px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}.ds-input::placeholder{color:#9fb0c5}.ds-input:focus-visible{outline:2px solid rgba(213,226,255,.82);outline-offset:3px}"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "description": "主导航的默认与选中状态。",
+      "html": "<a class=\"ds-nav active\" href=\"#\">游戏娱乐</a>",
+      "css": ".ds-nav{min-height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid transparent;border-radius:12px;color:#c8d4e4;text-decoration:none;background:transparent;font:520 13px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}.ds-nav:hover{color:#f7f9ff;background:rgba(236,244,255,.07)}.ds-nav.active{color:#f7f9ff;border-color:rgba(245,249,255,.11);background:rgba(229,239,255,.13)}"
+    },
+    {
+      "name": "Segmented Filter",
+      "kind": "chip",
+      "description": "游戏状态等紧凑筛选。",
+      "html": "<div class=\"ds-segments\"><button>想玩</button><button class=\"selected\">正在玩</button><button>已完成</button></div>",
+      "css": ".ds-segments{display:flex;gap:4px;width:max-content;padding:4px;border:1px solid rgba(241,247,255,.14);border-radius:13px;background:rgba(9,20,38,.28)}.ds-segments button{height:34px;padding:0 14px;border:1px solid transparent;border-radius:9px;color:#c8d4e4;background:transparent;font:590 10px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}.ds-segments button:hover{color:#f7f9ff;background:rgba(234,242,255,.06)}.ds-segments .selected{color:#f7f9ff;border-color:rgba(245,249,255,.15);background:rgba(230,239,255,.16)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "暮色生活画布",
+    "overview": "整个应用是一张连续的深蓝暮色画布。侧栏、工具栏和内容卡片像同一环境中的不同材质层，而不是互相拼接的后台面板。macOS 天气 App 是材质、空间与动效参照，但所有信息和操作仍明确属于个人生活管理。",
+    "keyCharacteristics": ["统一暮色环境", "共享半透明材质", "克制的信息层级", "自然短促的交互动效"],
+    "rules": [
+      { "name": "The One Atmosphere Rule", "body": "八个页面只允许轻微色温变化，所有页面必须看起来属于同一个暮色环境。", "section": "colors" },
+      { "name": "The Quiet Hierarchy Rule", "body": "标题不超过营销式尺度，层级优先由字号、字重与透明度建立。", "section": "typography" },
+      { "name": "The Shared Material Rule", "body": "禁止独立纯白或纯黑面板；玻璃材质必须表达层级关系，而不是装饰性发光。", "section": "elevation" }
+    ],
+    "dos": ["保留线性图标、可见焦点、真实状态和清晰操作层级。", "使用轻微淡入、位移、亮度和边框变化表达状态。", "让空状态成为与内容对齐、尺寸适中的安静玻璃卡片。", "尊重 prefers-reduced-motion。"],
+    "donts": ["加入天气、云朵、温度、降雨或地图内容。", "使用白底后台、霓虹、电竞、彩虹描边或营销式大标题。", "添加虚假 macOS 窗口按钮、无意义统计卡或代码中不存在的功能。", "用 Emoji 替代线性功能图标。"]
+  }
+}

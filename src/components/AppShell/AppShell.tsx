@@ -35,7 +35,7 @@ export function AppShell({ children, themeMode, onThemeModeChange, onQuickCreate
   const themeLabel = themeMode === 'system' ? '跟随系统' : themeMode === 'light' ? '浅色模式' : '深色模式';
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={page.path === '/' ? 'dashboard' : page.path.slice(1)}>
       <aside className="sidebar">
         <div className="brand-block">
           <div className="brand-mark"><UserCircle weight="duotone" size={22} /></div>
@@ -45,7 +45,7 @@ export function AppShell({ children, themeMode, onThemeModeChange, onQuickCreate
           {pageDefinitions.map((item, index) => {
             const Icon = icons[index];
             return (
-              <NavLink key={item.path} to={item.path} end={item.path === '/'}>
+              <NavLink key={item.path} to={item.path} end={item.path === '/'} aria-label={item.title}>
                 <Icon size={19} weight="regular" />
                 <span>{item.title}</span>
               </NavLink>

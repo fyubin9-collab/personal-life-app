@@ -25,7 +25,59 @@ function ScheduleDialog({ game, onClose, onSaved }: { game: Game; onClose: () =>
 export function GamesPage() {
   const client = useQueryClient(); const [status, setStatus] = useState<GameStatus>('playing'); const [editor, setEditor] = useState<Game | 'new' | null>(null); const [scheduleGame, setScheduleGame] = useState<Game | null>(null);
   const games = useQuery({ queryKey: ['games', status], queryFn: () => apiRequest<Game[]>(`/api/games?status=${status}`) });
+  const allGames = useQuery({ queryKey: ['games', 'all'], queryFn: () => apiRequest<Game[]>('/api/games') });
   const remove = useMutation({ mutationFn: (id: string) => apiRequest(`/api/games/${id}`, { method: 'DELETE' }), onSuccess: () => client.invalidateQueries({ queryKey: ['games'] }) });
   const refresh = () => client.invalidateQueries({ queryKey: ['games'] });
-  return <section className="games-page"><div className="module-hero games-hero"><div><span className="section-index">娱乐资料库</span><h2>下一段好时间</h2><p>游戏不只是清单，也包含进度、评价和回忆。</p></div><button className="primary-button" onClick={() => setEditor('new')}><Plus />添加游戏</button></div><div className="status-tabs" role="tablist" aria-label="游戏状态">{statuses.map((item) => <button role="tab" aria-selected={status === item.value} key={item.value} onClick={() => setStatus(item.value)}>{item.label}</button>)}</div><div className="game-library">{games.isLoading && <p className="state-text">正在读取游戏资料库…</p>}{!games.isLoading && (games.data || []).length === 0 && <div className="library-empty"><GameController size={42} /><strong>这里还没有游戏</strong><p>添加一款，开始记录自己的娱乐轨迹。</p></div>}{(games.data || []).map((game) => <article className="game-card" key={game.id}><div className="game-cover">{game.coverBase64 && game.coverMimeType ? <img src={`data:${game.coverMimeType};base64,${game.coverBase64}`} alt={`${game.name}封面`} /> : <GameController size={38} weight="thin" />}</div><div className="game-card-copy"><div><strong>{game.name}</strong><span>{game.platform || '未填写平台'}</span></div><p>{game.progress || '还没有记录进度'}</p><div className="game-meta"><span><Star weight="fill" />{game.rating ?? '未评分'}</span><span>{game.lastPlayedAt ? `最近 ${game.lastPlayedAt.slice(0, 10)}` : '尚未记录游玩'}</span></div><div className="game-actions"><button onClick={() => setScheduleGame(game)}><CalendarPlus />安排时间</button><button onClick={() => setEditor(game)}><NotePencil />编辑</button><button onClick={() => remove.mutate(game.id)}><Trash />删除</button></div></div></article>)}</div>{editor && <GameDialog game={editor === 'new' ? null : editor} onClose={() => setEditor(null)} onSaved={() => { setEditor(null); refresh(); }} />}{scheduleGame && <ScheduleDialog game={scheduleGame} onClose={() => setScheduleGame(null)} onSaved={() => { setScheduleGame(null); client.invalidateQueries({ queryKey: ['tasks'] }); }} />}</section>;
+  const items = games.data || [];
+  const libraryIsEmpty = !allGames.isLoading && (allGames.data || []).length === 0;
+  const selectedStatusLabel = statuses.find((item) => item.value === status)?.label;
+
+  return (
+    <section className="games-page">
+      <div className="module-hero games-hero">
+        <div>
+          <span className="section-index">娱乐资料库</span>
+          <h2>下一段好时间</h2>
+          <p>游戏不只是清单，也包含进度、评价和回忆。</p>
+        </div>
+        {!allGames.isLoading && !libraryIsEmpty && <button className="primary-button" onClick={() => setEditor('new')}><Plus />添加游戏</button>}
+      </div>
+
+      <div className="status-tabs" role="tablist" aria-label="游戏状态">
+        {statuses.map((item) => <button role="tab" aria-selected={status === item.value} key={item.value} onClick={() => setStatus(item.value)}>{item.label}</button>)}
+      </div>
+
+      <div className="game-library">
+        {games.isLoading && <p className="state-text">正在读取游戏资料库…</p>}
+        {!games.isLoading && !allGames.isLoading && items.length === 0 && (
+          <div className={`library-empty ${libraryIsEmpty ? '' : 'filtered-empty'}`}>
+            <span className="library-empty-icon"><GameController size={38} weight="thin" /></span>
+            <strong>{libraryIsEmpty ? '这里还没有游戏' : `“${selectedStatusLabel}”里还没有游戏`}</strong>
+            <p>{libraryIsEmpty ? '添加一款，开始记录自己的娱乐轨迹。' : '可以切换状态查看资料库中的其他游戏。'}</p>
+            {libraryIsEmpty && <button className="primary-button" onClick={() => setEditor('new')}><Plus />添加第一款游戏</button>}
+          </div>
+        )}
+        {items.map((game) => (
+          <article className="game-card" key={game.id}>
+            <div className="game-cover">
+              {game.coverBase64 && game.coverMimeType ? <img src={`data:${game.coverMimeType};base64,${game.coverBase64}`} alt={`${game.name}封面`} /> : <GameController size={38} weight="thin" />}
+            </div>
+            <div className="game-card-copy">
+              <header>
+                <div><strong>{game.name}</strong><span>{game.platform || '未填写平台'}</span></div>
+                <span className="game-status">{statuses.find((item) => item.value === game.status)?.label}</span>
+              </header>
+              <div className="game-progress"><span>当前进度</span><strong>{game.progress || '还没有记录进度'}</strong></div>
+              <p className="game-notes">{game.notes || '还没有留下游玩记录。'}</p>
+              <div className="game-meta"><span><Star weight="fill" />{game.rating ?? '未评分'}</span><span>{game.lastPlayedAt ? `最近 ${game.lastPlayedAt.slice(0, 10)}` : '尚未记录游玩'}</span></div>
+              <div className="game-actions"><button onClick={() => setScheduleGame(game)}><CalendarPlus />安排时间</button><button onClick={() => setEditor(game)}><NotePencil />编辑</button><button onClick={() => remove.mutate(game.id)}><Trash />删除</button></div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {editor && <GameDialog game={editor === 'new' ? null : editor} onClose={() => setEditor(null)} onSaved={() => { setEditor(null); refresh(); }} />}
+      {scheduleGame && <ScheduleDialog game={scheduleGame} onClose={() => setScheduleGame(null)} onSaved={() => { setScheduleGame(null); client.invalidateQueries({ queryKey: ['tasks'] }); }} />}
+    </section>
+  );
 }
